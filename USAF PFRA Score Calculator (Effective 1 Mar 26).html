@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>USAF PFRA Score Calculator — Effective 1 Mar 26</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#070d1e',
+              900: '#0b132b',
+              800: '#1c2541',
+              700: '#273358',
+            },
+            afblue: '#3b82f6',
+            afgold: '#f59e0b',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Smooth transitions and custom range slider styling */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    input[type='range'] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type='range']::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #3b82f6;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+    input[type='range']::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #3b82f6;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+    /* Custom scrollbar for reference modal */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.4);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-navy-900 dark:text-slate-100 transition-colors duration-200 antialiased">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-navy-700 bg-white/90 dark:bg-navy-900/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Air Force Wing Emblem (Inline SVG) -->
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-navy-800 flex items-center justify-center shadow-md border border-blue-400/30">
+          <svg class="w-6 h-6 text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2L9.5 8.5L2 9.2L7.8 14L6 21.5L12 17.5L18 21.5L16.2 14L22 9.2L14.5 8.5L12 2Z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight text-slate-900 dark:text-white">
+            USAF PFRA Calculator
+          </h1>
+          <p class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">
+            Final Scoring Standards &bull; Effective 1 Mar 26
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Reference Chart Button -->
+        <button id="openRefBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 dark:border-navy-700 bg-slate-50 dark:bg-navy-800 hover:bg-slate-100 dark:hover:bg-navy-700 text-slate-700 dark:text-slate-200 transition">
+          <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 4h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>Reference Chart</span>
+        </button>
+
+        <!-- Reset Button -->
+        <button id="resetBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 dark:border-navy-700 bg-slate-50 dark:bg-navy-800 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-600 dark:hover:text-red-400 text-slate-700 dark:text-slate-200 transition" title="Reset all inputs">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span class="hidden sm:inline">Reset</span>
+        </button>
+
+        <!-- Light / Dark Mode Toggle -->
+        <button id="themeToggle" type="button" aria-label="Toggle Light/Dark Mode" class="p-2 rounded-xl border border-slate-200 dark:border-navy-700 bg-slate-50 dark:bg-navy-800 hover:bg-slate-100 dark:hover:bg-navy-700 text-slate-700 dark:text-amber-400 transition">
+          <svg id="sunIcon" class="w-4 h-4 sm:w-5 sm:h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="moonIcon" class="w-4 h-4 sm:w-5 sm:h-5 block dark:hidden text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Layout -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 lg:pb-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Input Cards (8 cols on desktop) -->
+      <div class="lg:col-span-8 space-y-5 order-2 lg:order-1">
+
+        <!-- 1. Profile Selection Card -->
+        <section class="rounded-2xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-navy-700 shadow-sm p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">1. Member Profile</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Select assessment standard, sex, and age bracket.</p>
+            </div>
+            <!-- Standard vs AFSPECWAR/EOD Mode Toggle -->
+            <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-200 dark:border-navy-700">
+              <button type="button" data-mode="standard" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Standard USAF</button>
+              <button type="button" data-mode="afspecwar" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">AFSPECWAR / EOD</button>
+            </div>
+          </div>
+
+          <div id="afspecwarNotice" class="hidden mb-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-medium">
+            <strong>AFSPECWAR / EOD Mode Active:</strong> Using dedicated Male Under-25 baseline standards from the AFSPECWAR/EOD chart for Strength, Core, and Cardio regardless of age or sex.
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Sex Selector -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Sex</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-sex="M" class="sex-btn py-2.5 px-3 rounded-xl border text-sm font-semibold transition">Male</button>
+                <button type="button" data-sex="F" class="sex-btn py-2.5 px-3 rounded-xl border text-sm font-semibold transition">Female</button>
+              </div>
+            </div>
+
+            <!-- Age Bracket Selector -->
+            <div>
+              <label for="ageSelect" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Age Bracket</label>
+              <select id="ageSelect" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-900 text-sm font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                <option value="0">Under 25</option>
+                <option value="1">25–29</option>
+                <option value="2">30–34</option>
+                <option value="3">35–39</option>
+                <option value="4">40–44</option>
+                <option value="5">45–49</option>
+                <option value="6">50–54</option>
+                <option value="7">55–59</option>
+                <option value="8">60 and Over</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Body Composition (WHtR) Card -->
+        <section class="rounded-2xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-navy-700 shadow-sm p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">2. Body Composition (WHtR)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Max 20.0 pts &bull; Waist-to-Height Ratio (same for all ages/sexes)</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="whtrRiskBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">Low Risk</span>
+              <span id="whtrScoreBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">20.0 / 20</span>
+            </div>
+          </div>
+
+          <!-- Input Mode Switch -->
+          <div class="inline-flex p-1 mb-4 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-200 dark:border-navy-700">
+            <button type="button" data-whtrmode="calc" class="whtr-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Height &amp; Waist (in)</button>
+            <button type="button" data-whtrmode="direct" class="whtr-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Direct WHtR Ratio</button>
+          </div>
+
+          <!-- Height & Waist Inputs -->
+          <div id="whtrCalcInputs" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+            <div>
+              <label for="heightIn" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Height (inches)</label>
+              <input id="heightIn" type="number" step="0.5" min="48" max="90" value="70" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-900 text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="waistIn" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Waist (inches)</label>
+              <input id="waistIn" type="number" step="0.5" min="20" max="60" value="32" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-900 text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-200 dark:border-navy-700 text-center">
+              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Calculated WHtR (truncated)</div>
+              <div id="whtrComputedDisplay" class="text-lg font-extrabold text-slate-900 dark:text-white">0.45</div>
+            </div>
+          </div>
+
+          <!-- Direct Ratio Input -->
+          <div id="whtrDirectInputs" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+            <div>
+              <label for="whtrDirect" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">WHtR Ratio (e.g., 0.49)</label>
+              <input id="whtrDirect" type="number" step="0.01" min="0.30" max="0.90" value="0.46" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-900 text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            </div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 pb-2">
+              Low Risk: &le;0.54 &bull; Moderate: 0.55–0.59 &bull; High: &ge;0.60
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Muscular Strength Card -->
+        <section class="rounded-2xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-navy-700 shadow-sm p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">3. Muscular Strength</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Max 15.0 pts &bull; Minimum passing: 2.5 pts</p>
+            </div>
+            <span id="strengthScoreBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">15.0 / 15</span>
+          </div>
+
+          <div class="inline-flex flex-wrap p-1 mb-4 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-200 dark:border-navy-700">
+            <button type="button" data-strength="pushup" class="strength-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition">Push-up (reps)</button>
+            <button type="button" data-strength="hrpu" class="strength-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition">Hand Release Push-up (reps)</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+            <div class="sm:col-span-4">
+              <label for="strengthReps" id="strengthLabel" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Repetitions</label>
+              <input id="strengthReps" type="number" min="0" max="100" value="55" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-900 text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            </div>
+            <div class="sm:col-span-8 pt-2 sm:pt-5">
+              <input id="strengthSlider" type="range" min="0" max="80" value="55" class="w-full bg-slate-200 dark:bg-navy-900" />
+              <div class="flex justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1.5">
+                <span id="strengthMinHint">Min (2.5 pts): 30</span>
+                <span id="strengthNextHint" class="text-blue-600 dark:text-blue-400"></span>
+                <span id="strengthMaxHint">Max (15.0 pts): 67</span>
+              </div>
+            </div>
+          </div>
+          <p id="strengthWarn" class="hidden mt-3 text-xs font-semibold text-red-600 dark:text-red-400"></p>
+        </section>
+
+        <!-- 4. Core Endurance Card -->
+        <section class="rounded-2xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-navy-700 shadow-sm p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">4. Core Endurance</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Max 15.0 pts &bull; Minimum passing: 2.5 pts</p>
+            </div>
+            <span id="coreScoreBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">15.0 / 15</span>
+          </div>
+
+          <div class="inline-flex flex-wrap p-1 mb-4 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-200 dark:border-navy-700 gap-1">
+            <button type="button" data-core="situp" class="core-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition">Sit-up (reps)</button>
+            <button type="button" data-core="clrc" class="core-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition">Cross-Leg Reverse Crunch</button>
+            <button type="button" data-core="plank" class="core-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition">Forearm Plank (min:sec)</button>
+          </div>
+
+          <!-- Reps Input (Sit-up / CLRC) -->
+          <div id="coreRepsWrap" class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+            <div class="sm:col-span-4">
+              <label for="coreReps" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Repetitions</label>
+              <input id="coreReps" type="number" min="0" max="100" value="50" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-900 text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            </div>
+            <div class="sm:col-span-8 pt-2 sm:pt-5">
+              <input id="coreSlider" type="range" min="0" max="75" value="50" class="w-full bg-slate-200 dark:bg-navy-900" />
+              <div class="flex justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1.5">
+                <span id="coreMinHint">Min (2.5 pts): 33</span>
+                <span id="coreNextHint" class="text-blue-600 dark:text-blue-400"></span>
+                <span id="coreMaxHint">Max (15.0 pts): 58</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Time Input (Forearm Plank) -->
+          <div id="coreTimeWrap" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-4 items-end">
+            <div>
+              <label for="plankMin" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Minutes</label>
+              <input id="plankMin" type="number" min="0" max="10" value="3" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-900 text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="plankSec" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Seconds</label>
+              <input id="plankSec" type="number" min="0" max="59" value="10" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-900 text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            </div>
+            <div class="col-span-2 text-xs text-slate-500 dark:text-slate-400 pb-2">
+              <div id="plankRangeHint">Min (2.5 pts): 1:35 &bull; Max (15.0 pts): 3:40</div>
+              <div id="plankNextHint" class="text-blue-600 dark:text-blue-400 font-semibold mt-0.5"></div>
+            </div>
+          </div>
+          <p id="coreWarn" class="hidden mt-3 text-xs font-semibold text-red-600 dark:text-red-400"></p>
+        </section>
+
+        <!-- 5. Cardiorespiratory Fitness Card -->
+        <section class="rounded-2xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-navy-700 shadow-sm p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">5. Cardiorespiratory Fitness</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Max 50.0 pts &bull; Minimum passing: 35.0 pts (or Pass for 2.0 km Walk)</p>
+            </div>
+            <span id="cardioScoreBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">50.0 / 50</span>
+          </div>
+
+          <div class="inline-flex flex-wrap p-1 mb-4 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-200 dark:border-navy-700 gap-1">
+            <button type="button" data-cardio="run" class="cardio-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition">2-Mile Run (min:sec)</button>
+            <button type="button" data-cardio="hamr" class="cardio-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition">20-Meter HAMR (shuttles)</button>
+            <button type="button" data-cardio="walk" class="cardio-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition">2.0 km Walk (Pass/Fail)</button>
+          </div>
+
+          <!-- 2-Mile Run Inputs -->
+          <div id="cardioRunWrap" class="grid grid-cols-2 sm:grid-cols-4 gap-4 items-end">
+            <div>
+              <label for="runMin" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Minutes</label>
+              <input id="runMin" type="number" min="0" max="45" value="15" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-900 text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="runSec" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Seconds</label>
+              <input id="runSec" type="number" min="0" max="59" value="15" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-900 text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            </div>
+            <div class="col-span-2 text-xs text-slate-500 dark:text-slate-400 pb-2">
+              <div id="runRangeHint">Max (50.0 pts): 13:25 &bull; Min (35.0 pts): 19:45</div>
+              <div id="runNextHint" class="text-blue-600 dark:text-blue-400 font-semibold mt-0.5"></div>
+            </div>
+          </div>
+
+          <!-- 20m HAMR Inputs -->
+          <div id="cardioHamrWrap" class="hidden grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+            <div class="sm:col-span-4">
+              <label for="hamrShuttles" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Shuttles</label>
+              <input id="hamrShuttles" type="number" min="0" max="150" value="68" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-900 text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            </div>
+            <div class="sm:col-span-8 pt-2 sm:pt-5">
+              <input id="hamrSlider" type="range" min="0" max="100" value="68" class="w-full bg-slate-200 dark:bg-navy-900" />
+              <div class="flex justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1.5">
+                <span id="hamrMinHint">Min (35.0 pts): 42</span>
+                <span id="hamrNextHint" class="text-blue-600 dark:text-blue-400"></span>
+                <span id="hamrMaxHint">Max (50.0 pts): 87</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2.0 km Walk Inputs -->
+          <div id="cardioWalkWrap" class="hidden space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 items-end">
+              <div>
+                <label for="walkMin" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Minutes</label>
+                <input id="walkMin" type="number" min="0" max="40" value="15" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-900 text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+              </div>
+              <div>
+                <label for="walkSec" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Seconds</label>
+                <input id="walkSec" type="number" min="0" max="59" value="30" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 dark:border-navy-700 bg-slate-50 dark:bg-navy-900 text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+              </div>
+              <div class="col-span-2 text-xs text-slate-500 dark:text-slate-400 pb-2">
+                <div id="walkMaxHint">Maximum Passing Time: 16:16</div>
+              </div>
+            </div>
+            <p class="text-xs p-2.5 rounded-xl bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 text-blue-800 dark:text-blue-300">
+              Note: The 2.0 km Walk is evaluated as <strong>Pass/Fail</strong> only. Cardio points are excluded/exempt from the composite score (composite is scaled out of 50.0 pts remaining).
+            </p>
+          </div>
+
+          <p id="cardioWarn" class="hidden mt-3 text-xs font-semibold text-red-600 dark:text-red-400"></p>
+        </section>
+
+      </div>
+
+      <!-- Right Column: Sticky Live Score Summary Panel (4 cols on desktop) -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-20 order-1 lg:order-2">
+        <div class="rounded-2xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-navy-700 shadow-lg p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Composite Score</h2>
+            <span id="statusBadge" class="px-3 py-1 rounded-full text-xs font-extrabold tracking-wide uppercase bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+              Satisfactory
+            </span>
+          </div>
+
+          <!-- Total Score Display -->
+          <div class="text-center py-4 rounded-2xl bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-navy-700">
+            <div class="flex items-baseline justify-center gap-1">
+              <span id="totalScoreDisplay" class="text-5xl sm:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white">88.5</span>
+              <span id="totalMaxDisplay" class="text-lg font-bold text-slate-400">/ 100</span>
+            </div>
+            <p id="compositeNote" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              Excellent &ge; 90.0 &bull; Satisfactory 75.0–89.9
+            </p>
+          </div>
+
+          <!-- Component Breakdown Progress Bars -->
+          <div class="space-y-4">
+            <!-- WHtR -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-700 dark:text-slate-200">WHtR (Body Comp)</span>
+                <span id="sumWhtrText" class="text-slate-900 dark:text-white">20.0 / 20.0</span>
+              </div>
+              <div class="h-2.5 w-full rounded-full bg-slate-200 dark:bg-navy-900 overflow-hidden">
+                <div id="sumWhtrBar" class="h-full rounded-full bg-blue-500 transition-all duration-300" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <!-- Strength -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-700 dark:text-slate-200">Strength</span>
+                <span id="sumStrengthText" class="text-slate-900 dark:text-white">12.5 / 15.0</span>
+              </div>
+              <div class="h-2.5 w-full rounded-full bg-slate-200 dark:bg-navy-900 overflow-hidden">
+                <div id="sumStrengthBar" class="h-full rounded-full bg-blue-500 transition-all duration-300" style="width: 83%"></div>
+              </div>
+            </div>
+
+            <!-- Core -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-700 dark:text-slate-200">Core Endurance</span>
+                <span id="sumCoreText" class="text-slate-900 dark:text-white">11.0 / 15.0</span>
+              </div>
+              <div class="h-2.5 w-full rounded-full bg-slate-200 dark:bg-navy-900 overflow-hidden">
+                <div id="sumCoreBar" class="h-full rounded-full bg-blue-500 transition-all duration-300" style="width: 73%"></div>
+              </div>
+            </div>
+
+            <!-- Cardio -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-700 dark:text-slate-200">Cardiorespiratory</span>
+                <span id="sumCardioText" class="text-slate-900 dark:text-white">45.0 / 50.0</span>
+              </div>
+              <div class="h-2.5 w-full rounded-full bg-slate-200 dark:bg-navy-900 overflow-hidden">
+                <div id="sumCardioBar" class="h-full rounded-full bg-blue-500 transition-all duration-300" style="width: 90%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Minimum Requirement Warnings Box -->
+          <div id="warningsBox" class="hidden p-3.5 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 space-y-1.5">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-red-700 dark:text-red-400">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+              <span>Component Minimum Not Met</span>
+            </div>
+            <ul id="warningsList" class="text-xs text-red-600 dark:text-red-300 list-disc list-inside space-y-0.5"></ul>
+          </div>
+
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Mobile Sticky Composite Score Bar (visible below lg breakpoint) -->
+  <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 dark:border-navy-700 bg-white/95 dark:bg-navy-900/95 backdrop-blur-md shadow-[0_-4px_20px_rgba(0,0,0,0.12)] px-4 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 leading-none">
+            Composite Score
+          </div>
+          <div class="flex items-baseline gap-1 mt-0.5">
+            <span id="mobileTotalScoreDisplay" class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">88.5</span>
+            <span id="mobileTotalMaxDisplay" class="text-xs font-bold text-slate-400">/ 100</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="mobileStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold tracking-wide uppercase bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+          Satisfactory
+        </span>
+        <button id="mobileScrollTopBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-navy-700 bg-slate-50 dark:bg-navy-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-navy-700 transition" aria-label="Scroll to full score summary">
+          Details
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reference Chart Modal -->
+  <div id="refModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="w-full max-w-4xl max-h-[88vh] flex flex-col rounded-2xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-navy-700 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-navy-700">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Scoring Reference Chart</h3>
+          <p id="refSubtitle" class="text-xs text-slate-500 dark:text-slate-400">Male &bull; Under 25 &bull; Standard USAF</p>
+        </div>
+        <button id="closeRefBtn" type="button" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-navy-700 text-slate-500 dark:text-slate-300 transition" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto custom-scroll space-y-6">
+        <!-- Quick Summary Grid -->
+        <div id="refQuickSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        <!-- Strength & Core Table -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-2">Muscular Strength &amp; Core Endurance (15.0 pts max / 2.5 pts min)</h4>
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-navy-700">
+            <table class="w-full text-xs text-center">
+              <thead class="bg-slate-100 dark:bg-navy-900 text-slate-700 dark:text-slate-300 font-bold">
+                <tr>
+                  <th class="py-2 px-2">Points</th>
+                  <th class="py-2 px-2">Push-up</th>
+                  <th class="py-2 px-2">Hand Release PU</th>
+                  <th class="py-2 px-2">Sit-up</th>
+                  <th class="py-2 px-2">CLRC</th>
+                  <th class="py-2 px-2">Forearm Plank</th>
+                </tr>
+              </thead>
+              <tbody id="refStrengthCoreBody" class="divide-y divide-slate-200 dark:divide-navy-700"></tbody>
+            </table>
+          </div>
+        </div>
+        <!-- Cardio Table -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-2">Cardiorespiratory Fitness (50.0 pts max / 35.0 pts min)</h4>
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-navy-700">
+            <table class="w-full text-xs text-center">
+              <thead class="bg-slate-100 dark:bg-navy-900 text-slate-700 dark:text-slate-300 font-bold">
+                <tr>
+                  <th class="py-2 px-2">Points</th>
+                  <th class="py-2 px-2">2-Mile Run (max time)</th>
+                  <th class="py-2 px-2">20m HAMR (min shuttles)</th>
+                </tr>
+              </thead>
+              <tbody id="refCardioBody" class="divide-y divide-slate-200 dark:divide-navy-700"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic & Official Scoring Data -->
+  <script>
+    // =========================================================================
+    // OFFICIAL USAF PFRA SCORING DATA (Effective 1 Mar 26)
+    // =========================================================================
+    const AGE_LABELS = ['Under 25', '25–29', '30–34', '35–39', '40–44', '45–49', '50–54', '55–59', '60 and Over'];
+
+    // Points scales
+    const SC_POINTS = [15.0,14.5,14.0,13.5,13.0,12.5,12.0,11.5,11.0,10.5,10.0,9.5,9.0,8.5,8.0,7.5,7.0,6.5,6.0,5.5,5.0,4.5,4.0,3.5,3.0,2.5];
+    const CARDIO_POINTS = [50.0,49.5,49.0,48.0,47.0,46.0,45.0,44.0,43.0,42.0,41.0,40.0,39.0,38.5,38.0,37.5,37.0,36.5,36.0,35.5,35.0];
+
+    // WHtR Table (same for all ages/sexes)
+    const WHTR_TABLE = [
+      { max: 0.49, pts: 20.0 },
+      { max: 0.50, pts: 19.0 },
+      { max: 0.51, pts: 18.0 },
+      { max: 0.52, pts: 17.0 },
+      { max: 0.53, pts: 16.0 },
+      { max: 0.54, pts: 15.0 },
+      { max: 0.55, pts: 12.5 },
+      { max: 0.56, pts: 10.0 },
+      { max: 0.57, pts: 7.5 },
+      { max: 0.58, pts: 5.0 },
+      { max: 0.59, pts: 2.5 },
+      { max: 9.99, pts: 0.0 }
+    ];
+
+    // Push-ups (exact reps from PDF)
+    const PUSHUP_DATA = {
+      M: [
+        [67,66,64,63,61,60,58,57,55,54,52,51,49,48,46,45,43,42,40,39,37,36,34,33,31,30],
+        [63,62,60,59,57,56,55,53,52,50,49,48,46,45,43,42,41,39,38,36,35,34,32,31,29,28],
+        [60,59,57,56,55,53,52,51,49,48,47,45,44,43,41,40,39,37,36,35,33,32,31,29,26,26],
+        [56,55,53,52,51,49,48,47,45,44,43,41,40,39,38,36,35,34,32,31,30,28,27,26,24,23],
+        [52,51,50,49,48,46,45,44,42,41,40,39,37,36,35,33,32,31,30,28,27,26,24,23,22,21],
+        [49,47,46,45,44,43,42,40,39,38,37,36,35,33,32,31,30,29,28,26,25,24,23,22,21,19],
+        [45,44,43,42,41,39,38,37,36,35,34,33,32,30,29,28,27,26,25,24,23,21,20,19,18,17],
+        [42,41,40,39,38,36,35,34,33,32,31,30,29,27,26,25,24,23,22,21,20,18,17,16,15,14],
+        [38,37,36,35,34,33,32,31,30,29,28,27,26,24,23,22,21,20,19,18,17,16,15,14,13,12]
+      ],
+      F: [
+        [50,49,47,46,44,43,42,40,39,37,36,35,33,32,30,29,28,26,25,23,22,21,19,18,16,15],
+        [47,46,44,43,42,40,39,38,36,35,34,32,31,30,29,27,26,25,23,22,21,19,18,17,15,14],
+        [44,42,41,40,39,37,36,35,34,32,31,30,29,27,26,25,24,22,21,20,19,17,16,15,14,12],
+        [42,41,40,38,37,36,35,33,32,31,30,28,27,26,25,23,22,21,20,18,17,16,15,13,12,11],
+        [39,38,37,36,35,33,32,31,30,29,27,26,25,24,23,21,20,19,18,17,15,14,13,12,11,10],
+        [36,35,34,33,32,30,29,28,27,26,25,24,23,21,20,19,18,17,16,15,14,12,11,10,9,8],
+        [34,33,32,31,30,29,28,26,25,24,23,22,21,20,19,18,17,16,15,13,12,11,10,9,8,7],
+        [31,30,29,28,27,26,25,24,23,22,21,20,19,17,16,15,14,13,12,11,10,9,8,7,6,5],
+        [28,27,26,25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3]
+      ]
+    };
+
+    // Max reps (15.0 pts) - decrement by 1 per tier
+    const HRPU_MAX = {
+      M: [52, 50, 48, 46, 44, 42, 40, 38, 36],
+      F: [42, 40, 38, 36, 34, 32, 30, 28, 26]
+    };
+    const SITUP_MAX = {
+      M: [58, 56, 54, 52, 50, 48, 46, 44, 42],
+      F: [54, 50, 45, 43, 41, 35, 34, 32, 31]
+    };
+    const CLRC_MAX = {
+      M: [60, 58, 56, 54, 52, 50, 48, 46, 44],
+      F: [58, 56, 54, 52, 50, 48, 46, 44, 42]
+    };
+    // Forearm Plank max time (seconds) - decrement by 5s per tier
+    const PLANK_MAX_SEC = {
+      M: [220, 215, 210, 205, 200, 195, 190, 185, 180], // 3:40 down to 3:00
+      F: [215, 210, 205, 200, 195, 190, 185, 180, 175]  // 3:35 down to 2:55
+    };
+
+    // 2-Mile Run endpoints [fast50, slow35] in seconds
+    const RUN_ENDPOINTS = {
+      M: [
+        [805, 1185], [815, 1195], [822, 1244], [836, 1276], [845, 1324],
+        [870, 1347], [909, 1370], [928, 1416], [1018, 1440]
+      ],
+      F: [
+        [930, 1523], [955, 1540], [970, 1575], [972, 1590], [1005, 1612],
+        [1015, 1635], [1030, 1685], [1063, 1720], [1100, 1780]
+      ]
+    };
+
+    // 20-Meter HAMR (exact shuttles from PDF)
+    const HAMR_DATA = {
+      M: [
+        [87,84,81,78,75,72,70,67,65,63,60,58,56,54,52,51,49,47,46,44,42],
+        [85,82,79,76,74,71,69,66,64,62,59,57,55,53,52,50,48,46,45,43,42],
+        [84,81,78,75,72,69,66,63,61,59,56,54,52,50,48,46,44,43,41,39,38],
+        [82,79,75,72,69,66,64,61,59,56,54,52,50,48,46,44,42,40,39,37,36],
+        [81,77,73,70,67,64,61,58,56,53,51,49,47,45,43,41,39,37,36,34,32],
+        [77,73,70,67,64,61,58,56,53,51,49,47,45,43,41,39,37,36,34,32,31],
+        [71,68,65,62,60,57,55,53,50,48,46,44,42,40,39,37,35,34,32,31,30],
+        [69,66,63,60,57,55,52,50,48,45,43,41,40,38,36,34,33,31,30,28,27],
+        [65,62,59,56,54,52,49,47,45,43,41,39,38,36,34,33,31,30,28,27,26]
+      ],
+      F: [
+        [68,65,61,58,55,52,49,46,44,41,39,37,35,33,31,29,28,26,24,23,21],
+        [65,62,58,55,52,50,47,44,42,40,38,36,34,32,30,28,26,25,23,22,20],
+        [63,60,57,53,51,48,45,43,40,38,36,34,32,30,28,26,25,23,22,20,19],
+        [63,60,56,53,50,47,45,42,40,37,35,33,31,29,28,26,24,23,21,20,18],
+        [59,56,53,50,47,45,42,40,38,35,33,31,30,28,26,24,23,21,20,19,17],
+        [58,55,52,49,46,44,41,39,37,34,32,30,29,27,25,23,22,20,19,18,16],
+        [57,53,50,47,44,42,39,37,35,32,30,28,26,25,23,21,20,18,17,16,14],
+        [53,50,47,44,42,39,37,34,32,30,28,26,25,23,21,20,18,17,15,14,13],
+        [50,47,44,41,38,36,34,32,29,27,26,24,22,20,19,18,17,14,13,12,11]
+      ]
+    };
+
+    // 2.0 km Walk max passing time (seconds)
+    function getWalkMaxSec(sex, ageIdx) {
+      // ageIdx: 0:<25, 1:25-29, 2:30-34, 3:35-39, 4:40-44, 5:45-49, 6:50-54, 7:55-59, 8:60+
+      const male = [976, 976, 978, 978, 983, 983, 1000, 1000, 1018]; // 16:16, 16:18, 16:23, 16:40, 16:58
+      const female = [1042, 1042, 1048, 1048, 1069, 1069, 1091, 1091, 1133]; // 17:22, 17:28, 17:49, 18:11, 18:53
+      return sex === 'M' ? male[ageIdx] : female[ageIdx];
+    }
+
+    // Helper: Format seconds -> MM:SS
+    function formatTime(sec) {
+      const s = Math.max(0, Math.round(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${r.toString().padStart(2, '0')}`;
+    }
+
+    // Helper: Truncate to 2 decimal places (official WHtR method)
+    function truncate2(num) {
+      return Math.floor(num * 100) / 100;
+    }
+
+    // Build linearly interpolated 2-Mile Run times array (21 tiers)
+    function getRunTimesArray(sex, ageIdx) {
+      const [fast, slow] = RUN_ENDPOINTS[sex][ageIdx];
+      const arr = [];
+      for (let i = 0; i < 21; i++) {
+        arr.push(Math.round(fast + ((slow - fast) * i) / 20));
+      }
+      return arr;
+    }
+
+    // =========================================================================
+    // STATE MANAGEMENT
+    // =========================================================================
+    const state = {
+      mode: 'standard', // 'standard' | 'afspecwar'
+      sex: 'M',         // 'M' | 'F'
+      ageIdx: 0,        // 0..8
+      whtrMode: 'calc', // 'calc' | 'direct'
+      strengthType: 'pushup', // 'pushup' | 'hrpu'
+      coreType: 'situp',      // 'situp' | 'clrc' | 'plank'
+      cardioType: 'run'       // 'run' | 'hamr' | 'walk'
+    };
+
+    // Effective sex & age bracket (AFSPECWAR/EOD always uses Male <25)
+    function getEffective() {
+      if (state.mode === 'afspecwar') return { sex: 'M', ageIdx: 0 };
+      return { sex: state.sex, ageIdx: state.ageIdx };
+    }
+
+    // Helper to style segmented toggle buttons
+    function updateActiveButtons(selector, attr, activeValue) {
+      document.querySelectorAll(selector).forEach(btn => {
+        const isActive = btn.getAttribute(attr) === String(activeValue);
+        if (isActive) {
+          btn.className = btn.className.replace(/bg-white|dark:bg-navy-700|text-slate-900|dark:text-white|shadow-sm|border-blue-500|bg-blue-50|dark:bg-blue-500\/20|text-blue-700|dark:text-blue-300|text-slate-600|dark:text-slate-400|border-slate-200|dark:border-navy-700/g, '').trim();
+          if (selector === '.sex-btn') {
+            btn.classList.add('border-blue-500', 'bg-blue-50', 'dark:bg-blue-500/20', 'text-blue-700', 'dark:text-blue-300');
+          } else {
+            btn.classList.add('bg-white', 'dark:bg-navy-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+          }
+        } else {
+          btn.className = btn.className.replace(/bg-white|dark:bg-navy-700|text-slate-900|dark:text-white|shadow-sm|border-blue-500|bg-blue-50|dark:bg-blue-500\/20|text-blue-700|dark:text-blue-300/g, '').trim();
+          if (selector === '.sex-btn') {
+            btn.classList.add('border-slate-200', 'dark:border-navy-700', 'text-slate-600', 'dark:text-slate-400');
+          } else {
+            btn.classList.add('text-slate-600', 'dark:text-slate-400');
+          }
+        }
+      });
+    }
+
+    // Score ascending-better reps/time array against SC_POINTS
+    function scoreHigherBetter(val, arr, pointsScale) {
+      for (let i = 0; i < arr.length; i++) {
+        if (val >= arr[i]) {
+          const next = i > 0 ? { pts: pointsScale[i - 1], req: arr[i - 1] } : null;
+          return { pts: pointsScale[i], pass: true, next };
+        }
+      }
+      return { pts: 0, pass: false, next: { pts: pointsScale[arr.length - 1], req: arr[arr.length - 1] } };
+    }
+
+    // Score lower-better time array (2-Mile Run) against CARDIO_POINTS
+    function scoreLowerBetter(valSec, arr, pointsScale) {
+      for (let i = 0; i < arr.length; i++) {
+        if (valSec <= arr[i]) {
+          const next = i > 0 ? { pts: pointsScale[i - 1], req: arr[i - 1] } : null;
+          return { pts: pointsScale[i], pass: true, next };
+        }
+      }
+      return { pts: 0, pass: false, next: { pts: pointsScale[arr.length - 1], req: arr[arr.length - 1] } };
+    }
+
+    // Build arrays for linear-decrement events
+    function buildLinearArray(maxVal, step, count = 26) {
+      const arr = [];
+      for (let i = 0; i < count; i++) arr.push(maxVal - i * step);
+      return arr;
+    }
+
+    // =========================================================================
+    // MAIN CALCULATION ENGINE
+    // =========================================================================
+    function calculateAll() {
+      const { sex, ageIdx } = getEffective();
+      const warnings = [];
+
+      // 1. Profile UI Sync
+      updateActiveButtons('.mode-btn', 'data-mode', state.mode);
+      updateActiveButtons('.sex-btn', 'data-sex', state.sex);
+      document.getElementById('afspecwarNotice').classList.toggle('hidden', state.mode !== 'afspecwar');
+
+      // 2. WHtR Calculation
+      updateActiveButtons('.whtr-mode-btn', 'data-whtrmode', state.whtrMode);
+      document.getElementById('whtrCalcInputs').classList.toggle('hidden', state.whtrMode !== 'calc');
+      document.getElementById('whtrDirectInputs').classList.toggle('hidden', state.whtrMode !== 'direct');
+
+      let whtrVal = 0;
+      if (state.whtrMode === 'calc') {
+        const h = parseFloat(document.getElementById('heightIn').value) || 0;
+        const w = parseFloat(document.getElementById('waistIn').value) || 0;
+        whtrVal = h > 0 ? truncate2(w / h) : 0;
+        document.getElementById('whtrComputedDisplay').textContent = whtrVal.toFixed(2);
+      } else {
+        whtrVal = truncate2(parseFloat(document.getElementById('whtrDirect').value) || 0);
+      }
+
+      let whtrPts = 0;
+      for (const row of WHTR_TABLE) {
+        if (whtrVal <= row.max) { whtrPts = row.pts; break; }
+      }
+
+      const riskBadge = document.getElementById('whtrRiskBadge');
+      if (whtrVal <= 0.54) {
+        riskBadge.textContent = 'Low Risk';
+        riskBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300';
+      } else if (whtrVal <= 0.59) {
+        riskBadge.textContent = 'Moderate Risk';
+        riskBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300';
+      } else {
+        riskBadge.textContent = 'High Risk';
+        riskBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300';
+      }
+      document.getElementById('whtrScoreBadge').textContent = `${whtrPts.toFixed(1)} / 20`;
+
+      // 3. Muscular Strength Calculation
+      updateActiveButtons('.strength-tab', 'data-strength', state.strengthType);
+      const strengthArr = state.strengthType === 'pushup'
+        ? PUSHUP_DATA[sex][ageIdx]
+        : buildLinearArray(HRPU_MAX[sex][ageIdx], 1);
+      const sReps = parseInt(document.getElementById('strengthReps').value, 10) || 0;
+      const sRes = scoreHigherBetter(sReps, strengthArr, SC_POINTS);
+
+      document.getElementById('strengthMinHint').textContent = `Min (2.5 pts): ${strengthArr[25]}`;
+      document.getElementById('strengthMaxHint').textContent = `Max (15.0 pts): ${strengthArr[0]}`;
+      document.getElementById('strengthNextHint').textContent = sRes.next
+        ? `Next (${sRes.next.pts.toFixed(1)} pts): ${sRes.next.req} reps`
+        : 'Max Score Achieved!';
+      document.getElementById('strengthScoreBadge').textContent = `${sRes.pts.toFixed(1)} / 15`;
+
+      const sWarn = document.getElementById('strengthWarn');
+      if (!sRes.pass) {
+        const msg = `Strength below minimum (${strengthArr[25]} reps required for 2.5 pts).`;
+        sWarn.textContent = msg;
+        sWarn.classList.remove('hidden');
+        warnings.push(msg);
+      } else {
+        sWarn.classList.add('hidden');
+      }
+
+      // 4. Core Endurance Calculation
+      updateActiveButtons('.core-tab', 'data-core', state.coreType);
+      document.getElementById('coreRepsWrap').classList.toggle('hidden', state.coreType === 'plank');
+      document.getElementById('coreTimeWrap').classList.toggle('hidden', state.coreType !== 'plank');
+
+      let cRes = { pts: 0, pass: false, next: null };
+      let cWarnMsg = '';
+      if (state.coreType === 'plank') {
+        const pArr = buildLinearArray(PLANK_MAX_SEC[sex][ageIdx], 5);
+        const pSec = (parseInt(document.getElementById('plankMin').value, 10) || 0) * 60 + (parseInt(document.getElementById('plankSec').value, 10) || 0);
+        cRes = scoreHigherBetter(pSec, pArr, SC_POINTS);
+        document.getElementById('plankRangeHint').textContent = `Min (2.5 pts): ${formatTime(pArr[25])} • Max (15.0 pts): ${formatTime(pArr[0])}`;
+        document.getElementById('plankNextHint').textContent = cRes.next
+          ? `Next (${cRes.next.pts.toFixed(1)} pts): ${formatTime(cRes.next.req)}`
+          : 'Max Score Achieved!';
+        if (!cRes.pass) cWarnMsg = `Core (Plank) below minimum (${formatTime(pArr[25])} required for 2.5 pts).`;
+      } else {
+        const maxVal = state.coreType === 'situp' ? SITUP_MAX[sex][ageIdx] : CLRC_MAX[sex][ageIdx];
+        const cArr = buildLinearArray(maxVal, 1);
+        const cReps = parseInt(document.getElementById('coreReps').value, 10) || 0;
+        cRes = scoreHigherBetter(cReps, cArr, SC_POINTS);
+        document.getElementById('coreMinHint').textContent = `Min (2.5 pts): ${cArr[25]}`;
+        document.getElementById('coreMaxHint').textContent = `Max (15.0 pts): ${cArr[0]}`;
+        document.getElementById('coreNextHint').textContent = cRes.next
+          ? `Next (${cRes.next.pts.toFixed(1)} pts): ${cRes.next.req} reps`
+          : 'Max Score Achieved!';
+        if (!cRes.pass) cWarnMsg = `Core below minimum (${cArr[25]} reps required for 2.5 pts).`;
+      }
+      document.getElementById('coreScoreBadge').textContent = `${cRes.pts.toFixed(1)} / 15`;
+      const cWarn = document.getElementById('coreWarn');
+      if (cWarnMsg) {
+        cWarn.textContent = cWarnMsg;
+        cWarn.classList.remove('hidden');
+        warnings.push(cWarnMsg);
+      } else {
+        cWarn.classList.add('hidden');
+      }
+
+      // 5. Cardiorespiratory Fitness Calculation
+      updateActiveButtons('.cardio-tab', 'data-cardio', state.cardioType);
+      document.getElementById('cardioRunWrap').classList.toggle('hidden', state.cardioType !== 'run');
+      document.getElementById('cardioHamrWrap').classList.toggle('hidden', state.cardioType !== 'hamr');
+      document.getElementById('cardioWalkWrap').classList.toggle('hidden', state.cardioType !== 'walk');
+
+      let cardioPts = 0;
+      let cardioPass = true;
+      let cardioExempt = false;
+      let caWarnMsg = '';
+
+      if (state.cardioType === 'run') {
+        const rArr = getRunTimesArray(sex, ageIdx);
+        const rSec = (parseInt(document.getElementById('runMin').value, 10) || 0) * 60 + (parseInt(document.getElementById('runSec').value, 10) || 0);
+        const rRes = scoreLowerBetter(rSec, rArr, CARDIO_POINTS);
+        cardioPts = rRes.pts;
+        cardioPass = rRes.pass;
+        document.getElementById('runRangeHint').textContent = `Max (50.0 pts): ${formatTime(rArr[0])} • Min (35.0 pts): ${formatTime(rArr[20])}`;
+        document.getElementById('runNextHint').textContent = rRes.next
+          ? `Next (${rRes.next.pts.toFixed(1)} pts): ${formatTime(rRes.next.req)} or faster`
+          : 'Max Score Achieved!';
+        document.getElementById('cardioScoreBadge').textContent = `${cardioPts.toFixed(1)} / 50`;
+        if (!cardioPass) caWarnMsg = `2-Mile Run slower than minimum (${formatTime(rArr[20])} required for 35.0 pts).`;
+      } else if (state.cardioType === 'hamr') {
+        const hArr = HAMR_DATA[sex][ageIdx];
+        const shuttles = parseInt(document.getElementById('hamrShuttles').value, 10) || 0;
+        const hRes = scoreHigherBetter(shuttles, hArr, CARDIO_POINTS);
+        cardioPts = hRes.pts;
+        cardioPass = hRes.pass;
+        document.getElementById('hamrMinHint').textContent = `Min (35.0 pts): ${hArr[20]}`;
+        document.getElementById('hamrMaxHint').textContent = `Max (50.0 pts): ${hArr[0]}`;
+        document.getElementById('hamrNextHint').textContent = hRes.next
+          ? `Next (${hRes.next.pts.toFixed(1)} pts): ${hRes.next.req} shuttles`
+          : 'Max Score Achieved!';
+        document.getElementById('cardioScoreBadge').textContent = `${cardioPts.toFixed(1)} / 50`;
+        if (!cardioPass) caWarnMsg = `HAMR below minimum (${hArr[20]} shuttles required for 35.0 pts).`;
+      } else {
+        cardioExempt = true;
+        const maxWalk = getWalkMaxSec(sex, ageIdx);
+        const wSec = (parseInt(document.getElementById('walkMin').value, 10) || 0) * 60 + (parseInt(document.getElementById('walkSec').value, 10) || 0);
+        cardioPass = wSec <= maxWalk;
+        document.getElementById('walkMaxHint').textContent = `Maximum Passing Time: ${formatTime(maxWalk)}`;
+        document.getElementById('cardioScoreBadge').textContent = cardioPass ? 'PASS (Exempt)' : 'FAIL';
+        if (!cardioPass) caWarnMsg = `2.0 km Walk exceeds max passing time (${formatTime(maxWalk)}).`;
+      }
+
+      const caWarn = document.getElementById('cardioWarn');
+      if (caWarnMsg) {
+        caWarn.textContent = caWarnMsg;
+        caWarn.classList.remove('hidden');
+        warnings.push(caWarnMsg);
+      } else {
+        caWarn.classList.add('hidden');
+      }
+
+      // 6. Composite Summary Update
+      const totalEarned = whtrPts + sRes.pts + cRes.pts + (cardioExempt ? 0 : cardioPts);
+      const totalPossible = cardioExempt ? 50.0 : 100.0;
+      const pctScore = (totalEarned / totalPossible) * 100.0;
+
+      document.getElementById('totalScoreDisplay').textContent = totalEarned.toFixed(1);
+      document.getElementById('totalMaxDisplay').textContent = `/ ${totalPossible.toFixed(0)}`;
+      document.getElementById('compositeNote').textContent = cardioExempt
+        ? `Walk Exempt Composite: ${pctScore.toFixed(1)}% (out of 50.0 pts)`
+        : 'Excellent ≥ 90.0 • Satisfactory 75.0–89.9';
+
+      // Sync mobile sticky bar score
+      document.getElementById('mobileTotalScoreDisplay').textContent = totalEarned.toFixed(1);
+      document.getElementById('mobileTotalMaxDisplay').textContent = `/ ${totalPossible.toFixed(0)}`;
+
+      // Progress bars
+      const setBar = (textId, barId, earned, max, isFail, labelOverride) => {
+        document.getElementById(textId).textContent = labelOverride || `${earned.toFixed(1)} / ${max.toFixed(1)}`;
+        const bar = document.getElementById(barId);
+        const pct = max > 0 ? Math.min(100, (earned / max) * 100) : 0;
+        bar.style.width = `${labelOverride && !isFail ? 100 : pct}%`;
+        bar.className = `h-full rounded-full transition-all duration-300 ${isFail ? 'bg-red-500' : pct >= 90 ? 'bg-emerald-500' : 'bg-blue-500'}`;
+      };
+
+      setBar('sumWhtrText', 'sumWhtrBar', whtrPts, 20.0, false);
+      setBar('sumStrengthText', 'sumStrengthBar', sRes.pts, 15.0, !sRes.pass);
+      setBar('sumCoreText', 'sumCoreBar', cRes.pts, 15.0, !cRes.pass);
+      if (cardioExempt) {
+        setBar('sumCardioText', 'sumCardioBar', 0, 50.0, !cardioPass, cardioPass ? 'PASS (Exempt)' : 'FAIL');
+      } else {
+        setBar('sumCardioText', 'sumCardioBar', cardioPts, 50.0, !cardioPass);
+      }
+
+      // Status Badge
+      const anyFail = warnings.length > 0;
+      const statusBadge = document.getElementById('statusBadge');
+      const mobileStatusBadge = document.getElementById('mobileStatusBadge');
+      if (anyFail || pctScore < 75.0) {
+        statusBadge.textContent = 'Unsatisfactory';
+        statusBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold tracking-wide uppercase bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300';
+        mobileStatusBadge.textContent = 'Unsatisfactory';
+        mobileStatusBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold tracking-wide uppercase bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300';
+      } else if (pctScore >= 90.0) {
+        statusBadge.textContent = 'Excellent';
+        statusBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold tracking-wide uppercase bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300';
+        mobileStatusBadge.textContent = 'Excellent';
+        mobileStatusBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold tracking-wide uppercase bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300';
+      } else {
+        statusBadge.textContent = 'Satisfactory';
+        statusBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold tracking-wide uppercase bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300';
+        mobileStatusBadge.textContent = 'Satisfactory';
+        mobileStatusBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold tracking-wide uppercase bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300';
+      }
+
+      // Warnings list
+      const wBox = document.getElementById('warningsBox');
+      const wList = document.getElementById('warningsList');
+      if (warnings.length > 0) {
+        wList.innerHTML = warnings.map(w => `<li>${w}</li>`).join('');
+        wBox.classList.remove('hidden');
+      } else {
+        wBox.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // REFERENCE CHART MODAL
+    // =========================================================================
+    function renderReferenceModal() {
+      const { sex, ageIdx } = getEffective();
+      const modeLabel = state.mode === 'afspecwar' ? 'AFSPECWAR / EOD' : 'Standard USAF';
+      document.getElementById('refSubtitle').textContent = `${sex === 'M' ? 'Male' : 'Female'} • ${AGE_LABELS[ageIdx]} • ${modeLabel}`;
+
+      const pu = PUSHUP_DATA[sex][ageIdx];
+      const hrpu = buildLinearArray(HRPU_MAX[sex][ageIdx], 1);
+      const su = buildLinearArray(SITUP_MAX[sex][ageIdx], 1);
+      const clrc = buildLinearArray(CLRC_MAX[sex][ageIdx], 1);
+      const plank = buildLinearArray(PLANK_MAX_SEC[sex][ageIdx], 5);
+      const run = getRunTimesArray(sex, ageIdx);
+      const hamr = HAMR_DATA[sex][ageIdx];
+
+      // Quick summary cards
+      document.getElementById('refQuickSummary').innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-navy-700 text-center">
+          <div class="text-[11px] font-semibold text-slate-500">Push-up Max / Min</div>
+          <div class="text-sm font-extrabold">${pu[0]} / ${pu[25]} reps</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-navy-700 text-center">
+          <div class="text-[11px] font-semibold text-slate-500">Sit-up Max / Min</div>
+          <div class="text-sm font-extrabold">${su[0]} / ${su[25]} reps</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-navy-700 text-center">
+          <div class="text-[11px] font-semibold text-slate-500">2-Mile Run Max / Min</div>
+          <div class="text-sm font-extrabold">${formatTime(run[0])} / ${formatTime(run[20])}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-200 dark:border-navy-700 text-center">
+          <div class="text-[11px] font-semibold text-slate-500">20m HAMR Max / Min</div>
+          <div class="text-sm font-extrabold">${hamr[0]} / ${hamr[20]} shuttles</div>
+        </div>
+      `;
+
+      // Strength & Core rows
+      document.getElementById('refStrengthCoreBody').innerHTML = SC_POINTS.map((pt, i) => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-navy-900/60">
+          <td class="py-1.5 px-2 font-bold text-blue-600 dark:text-blue-400">${pt.toFixed(1)}</td>
+          <td class="py-1.5 px-2">${pu[i]}</td>
+          <td class="py-1.5 px-2">${hrpu[i]}</td>
+          <td class="py-1.5 px-2">${su[i]}</td>
+          <td class="py-1.5 px-2">${clrc[i]}</td>
+          <td class="py-1.5 px-2">${formatTime(plank[i])}</td>
+        </tr>
+      `).join('');
+
+      // Cardio rows
+      document.getElementById('refCardioBody').innerHTML = CARDIO_POINTS.map((pt, i) => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-navy-900/60">
+          <td class="py-1.5 px-2 font-bold text-blue-600 dark:text-blue-400">${pt.toFixed(1)}</td>
+          <td class="py-1.5 px-2">${formatTime(run[i])}</td>
+          <td class="py-1.5 px-2">${hamr[i]}</td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Theme toggle
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+      });
+
+      // Reset button
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        state.mode = 'standard';
+        state.sex = 'M';
+        state.ageIdx = 0;
+        state.whtrMode = 'calc';
+        state.strengthType = 'pushup';
+        state.coreType = 'situp';
+        state.cardioType = 'run';
+        document.getElementById('ageSelect').value = '0';
+        document.getElementById('heightIn').value = '70';
+        document.getElementById('waistIn').value = '32';
+        document.getElementById('whtrDirect').value = '0.46';
+        document.getElementById('strengthReps').value = '55';
+        document.getElementById('strengthSlider').value = '55';
+        document.getElementById('coreReps').value = '50';
+        document.getElementById('coreSlider').value = '50';
+        document.getElementById('plankMin').value = '3';
+        document.getElementById('plankSec').value = '10';
+        document.getElementById('runMin').value = '15';
+        document.getElementById('runSec').value = '15';
+        document.getElementById('hamrShuttles').value = '68';
+        document.getElementById('hamrSlider').value = '68';
+        document.getElementById('walkMin').value = '15';
+        document.getElementById('walkSec').value = '30';
+        calculateAll();
+      });
+
+      // Modal open/close
+      const refModal = document.getElementById('refModal');
+      document.getElementById('openRefBtn').addEventListener('click', () => {
+        renderReferenceModal();
+        refModal.classList.remove('hidden');
+      });
+      document.getElementById('closeRefBtn').addEventListener('click', () => {
+        refModal.classList.add('hidden');
+      });
+      refModal.addEventListener('click', (e) => {
+        if (e.target === refModal) refModal.classList.add('hidden');
+      });
+
+      // Mobile bar "Details" button scrolls smoothly back to the full summary card
+      document.getElementById('mobileScrollTopBtn').addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Segmented buttons
+      document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => { state.mode = b.dataset.mode; calculateAll(); }));
+      document.querySelectorAll('.sex-btn').forEach(b => b.addEventListener('click', () => { state.sex = b.dataset.sex; calculateAll(); }));
+      document.querySelectorAll('.whtr-mode-btn').forEach(b => b.addEventListener('click', () => { state.whtrMode = b.dataset.whtrmode; calculateAll(); }));
+      document.querySelectorAll('.strength-tab').forEach(b => b.addEventListener('click', () => { state.strengthType = b.dataset.strength; calculateAll(); }));
+      document.querySelectorAll('.core-tab').forEach(b => b.addEventListener('click', () => { state.coreType = b.dataset.core; calculateAll(); }));
+      document.querySelectorAll('.cardio-tab').forEach(b => b.addEventListener('click', () => { state.cardioType = b.dataset.cardio; calculateAll(); }));
+
+      // Age select
+      document.getElementById('ageSelect').addEventListener('change', (e) => {
+        state.ageIdx = parseInt(e.target.value, 10) || 0;
+        calculateAll();
+      });
+
+      // Sync sliders <-> number inputs
+      const syncPair = (numId, sliderId) => {
+        const num = document.getElementById(numId);
+        const sld = document.getElementById(sliderId);
+        num.addEventListener('input', () => { sld.value = num.value; calculateAll(); });
+        sld.addEventListener('input', () => { num.value = sld.value; calculateAll(); });
+      };
+      syncPair('strengthReps', 'strengthSlider');
+      syncPair('coreReps', 'coreSlider');
+      syncPair('hamrShuttles', 'hamrSlider');
+
+      // Other numeric inputs
+      ['heightIn','waistIn','whtrDirect','plankMin','plankSec','runMin','runSec','walkMin','walkSec'].forEach(id => {
+        document.getElementById(id).addEventListener('input', calculateAll);
+      });
+
+      // Initial calculation
+      calculateAll();
+    });
+  </script>
+</body>
+</html>
